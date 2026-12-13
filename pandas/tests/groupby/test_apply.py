@@ -1562,7 +1562,7 @@ def test_empty_df(method, op):
 
     result = getattr(group, method)(op)
     expected = pd.Series(
-        [], name="b", dtype="float64", index=pd.Index([], dtype="float64", name="a")
+        [], name="b", dtype="object", index=pd.Index([], dtype="object", name="a")
     )
 
     tm.assert_series_equal(result, expected)

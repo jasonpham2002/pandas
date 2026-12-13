@@ -600,7 +600,7 @@ def test_concat_empty_and_non_empty_frame_regression():
     # GH 18178 regression test
     df1 = pd.DataFrame({"foo": [1]})
     df2 = pd.DataFrame({"foo": []})
-    expected = pd.DataFrame({"foo": [1.0]})
+    expected = pd.DataFrame({"foo": [1]}, dtype=object)
     result = pd.concat([df1, df2])
     tm.assert_frame_equal(result, expected)
 

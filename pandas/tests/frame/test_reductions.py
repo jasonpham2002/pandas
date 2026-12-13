@@ -1743,7 +1743,7 @@ class TestDataFrameReductions:
     def test_min_max_dt64_api_consistency_empty_df(self):
         # check DataFrame/Series api consistency when calling min/max on an empty
         # DataFrame/Series.
-        df = pd.DataFrame({"x": []})
+        df = pd.DataFrame({"x": []}, dtype="float64")
         expected_float_series = pd.Series([], dtype=float)
         # check axis 0
         assert np.isnan(df.min(axis=0).x) == np.isnan(expected_float_series.min())

@@ -2107,7 +2107,7 @@ def test_resample_empty_series_with_tz():
     expected_idx = DatetimeIndex(
         [], freq="2MS", name="ts", dtype="datetime64[ns, Atlantic/Faroe]"
     )
-    expected = pd.Series([], index=expected_idx, name="values", dtype="float64")
+    expected = pd.Series([], index=expected_idx, name="values", dtype="object")
     tm.assert_series_equal(result, expected)
 
 

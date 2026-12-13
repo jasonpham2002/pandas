@@ -995,7 +995,16 @@ class TestWideToLong:
             "A": [],
             "B": [],
         }
-        expected = pd.DataFrame(exp_data).astype({"year": np.int64})
+        expected = pd.DataFrame(exp_data).astype(
+            {
+                "A2010": "float64",
+                "A2011": "float64",
+                "B2010": "float64",
+                "year": np.int64,
+                "A": "float64",
+                "B": "float64",
+            }
+        )
         expected = expected.set_index(["id", "year"])[
             ["X", "A2010", "A2011", "B2010", "A", "B"]
         ]
@@ -1058,7 +1067,16 @@ class TestWideToLong:
             "A": [],
             "B": [],
         }
-        expected = pd.DataFrame(exp_data).astype({"year": np.int64})
+        expected = pd.DataFrame(exp_data).astype(
+            {
+                "Aone": "float64",
+                "Atwo": "float64",
+                "Bone": "float64",
+                "year": np.int64,
+                "A": "float64",
+                "B": "float64",
+            }
+        )
 
         expected = expected.set_index(["id", "year"])
         expected.index = expected.index.set_levels([0, 1], level=0)

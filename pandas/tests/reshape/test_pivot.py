@@ -3320,8 +3320,8 @@ class TestPivot:
         df = df.astype({"values": dtype})
         result = df.pivot(index="index", columns="columns", values="values")
 
-        expected_index = pd.Index([], name="index", dtype="float64")
-        expected_columns = pd.Index([], name="columns", dtype="float64")
+        expected_index = pd.Index([], name="index", dtype="object")
+        expected_columns = pd.Index([], name="columns", dtype="object")
         expected = pd.DataFrame(
             index=expected_index, columns=expected_columns, dtype=dtype
         )

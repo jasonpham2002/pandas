@@ -1228,10 +1228,10 @@ def test_convert_objects_leave_decimal_alone():
 def test_groupby_dtype_inference_empty():
     # GH 6733
     df = pd.DataFrame({"x": [], "range": np.arange(0, dtype="int64")})
-    assert df["x"].dtype == np.float64
+    assert df["x"].dtype == object
 
     result = df.groupby("x").first()
-    exp_index = pd.Index([], name="x", dtype=np.float64)
+    exp_index = pd.Index([], name="x", dtype=object)
     expected = pd.DataFrame({"range": pd.Series([], index=exp_index, dtype="int64")})
     tm.assert_frame_equal(result, expected)
 

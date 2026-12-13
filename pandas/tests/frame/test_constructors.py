@@ -581,10 +581,92 @@ class TestDataFrameConstructors:
         assert frame.columns.names == [None]
         assert idx.names == [None]
 
-    def test_constructor_dict_of_empty_lists(self):
-        # with dict of empty list and Series
-        frame = pd.DataFrame({"A": [], "B": []}, columns=["A", "B"])
-        tm.assert_index_equal(frame.index, pd.RangeIndex(0), exact=True)
+    @pytest.mark.parametrize("columns", [None, ["a", "b"]])
+    def test_constructor_dict_of_empty_lists(self, columns):
+        # GH#42971
+        result = pd.DataFrame({"a": [], "b": []}, columns=columns)
+        expected = pd.DataFrame(
+            columns=["a", "b"], index=pd.RangeIndex(0), dtype=object
+        )
+        tm.assert_frame_equal(result, expected, check_index_type=True)
+
+    def test_constructor_dict_empty_lists_dtype_and_mixed(self):
+        # GH#42971
+        explicit = pd.DataFrame({"a": []}, dtype="float64")
+        tm.assert_frame_equal(
+            explicit,
+            pd.DataFrame(columns=["a"], index=pd.RangeIndex(0), dtype="float64"),
+        )
+
+        mixed = pd.DataFrame(
+            {
+                "a": [],
+                "b": pd.Series(dtype="Int64"),
+                "c": np.array([], dtype="float64"),
+            }
+        )
+        expected_dtypes = pd.Series(
+            [np.dtype("object"), pd.Int64Dtype(), np.dtype("float64")],
+            index=["a", "b", "c"],
+        )
+        tm.assert_series_equal(mixed.dtypes, expected_dtypes)
+
+    @pytest.mark.parametrize(
+        "columns, index, expected_index",
+        [
+            (None, None, pd.RangeIndex(0)),
+            (["a"], [], pd.Index([])),
+        ],
+    )
+    def test_constructor_dict_empty_generator_retains_float64(
+        self, columns, index, expected_index
+    ):
+        # GH#42971
+        result = pd.DataFrame({"a": (x for x in ())}, columns=columns, index=index)
+        expected = pd.DataFrame(columns=["a"], index=expected_index, dtype="float64")
+        tm.assert_frame_equal(result, expected, check_index_type=True)
+
+    def test_constructor_dict_empty_list_length_validation(self):
+        # GH#42971
+        with pytest.raises(
+            ValueError,
+            match=r"Length of values \(0\) does not match length of index \(2\)",
+        ):
+            pd.DataFrame({"a": []}, index=[0, 1])
+
+        a = []
+
+        def col_rows():
+            a.extend([1, 2])
+            yield from ()
+
+        with pytest.raises(
+            ValueError,
+            match=r"Length of values \(2\) does not match length of index \(0\)",
+        ):
+            pd.DataFrame({"b": col_rows(), "a": a}, columns=["b", "a"], index=[])
+
+        b = []
+
+        def index_rows():
+            b.extend([1, 2])
+            yield from ()
+
+        with pytest.raises(
+            ValueError,
+            match=r"Length of values \(2\) does not match length of index \(0\)",
+        ):
+            pd.DataFrame({"a": b}, index=index_rows())
+
+        c = []
+
+        def populate_rows():
+            c.append(1)
+            yield 2
+
+        result = pd.DataFrame({"a": c, "b": populate_rows()})
+        expected = pd.DataFrame({"a": [1], "b": [2]})
+        tm.assert_frame_equal(result, expected)
 
     def test_constructor_dict_with_none(self):
         # GH 14381

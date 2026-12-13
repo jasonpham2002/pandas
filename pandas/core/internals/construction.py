@@ -113,6 +113,7 @@ def arrays_to_mgr(
     dtype: DtypeObj | None = None,
     verify_integrity: bool = True,
     consolidate: bool = True,
+    empty_list_as_object: bool = False,
 ) -> Manager:
     """
     Segregate Series based on type and coerce into matrices.
@@ -127,7 +128,9 @@ def arrays_to_mgr(
             index = ensure_index(index)
 
         # don't force copy because getting jammed in an ndarray anyway
-        arrays, refs = _homogenize(arrays, index, dtype)
+        arrays, refs = _homogenize(
+            arrays, index, dtype, empty_list_as_object=empty_list_as_object
+        )
         # _homogenize ensures
         #  - all(len(x) == len(index) for x in arrays)
         #  - all(x.ndim == 1 for x in arrays)
@@ -464,7 +467,12 @@ def dict_to_mgr(
     else:
         keys = maybe_sequence_to_range(list(data.keys()))
         columns = Index(keys) if keys else default_index(0)
-        arrays = [com.maybe_iterable_to_list(data[k]) for k in keys]
+        arrays = []
+        for k in keys:
+            val = data[k]
+            col = com.maybe_iterable_to_list(val)
+            # Preserve non-list semantics for empty generators/iterables.
+            arrays.append(() if col is not val and not col else col)
 
     if copy:
         # We only need to copy arrays that will not get consolidated, i.e.
@@ -485,7 +493,14 @@ def dict_to_mgr(
             for x in arrays
         ]
 
-    return arrays_to_mgr(arrays, columns, index, dtype=dtype, consolidate=copy)
+    return arrays_to_mgr(
+        arrays,
+        columns,
+        index,
+        dtype=dtype,
+        consolidate=copy,
+        empty_list_as_object=True,
+    )
 
 
 def nested_data_to_arrays(
@@ -582,7 +597,11 @@ def _ensure_2d(values: np.ndarray) -> np.ndarray:
 
 
 def _homogenize(
-    data, index: Index, dtype: DtypeObj | None
+    data,
+    index: Index,
+    dtype: DtypeObj | None,
+    *,
+    empty_list_as_object: bool = False,
 ) -> tuple[list[ArrayLike], list[Any]]:
     oindex = None
     homogenized = []
@@ -624,7 +643,10 @@ def _homogenize(
                     # Fast path: use lib.fast_multiget for dicts without missing keys
                     val = lib.fast_multiget(val, oindex._values, default=np.nan)  # type: ignore[arg-type]
 
-            val = sanitize_array(val, index, dtype=dtype, copy=False)
+            if empty_list_as_object and dtype is None and type(val) is list and not val:
+                val = np.empty(0, dtype=object)
+            else:
+                val = sanitize_array(val, index, dtype=dtype, copy=False)
             com.require_length_match(val, index)
             refs.append(None)
 

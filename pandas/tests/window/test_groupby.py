@@ -554,10 +554,10 @@ class TestRolling:
         result = expected.groupby("s1").rolling(window=1).sum()
         # GH 32262
         expected = expected.drop(columns="s1")
-        # GH-38057 from_tuples gives empty object dtype, we now get float/int levels
+        # GH-38057 from_tuples gives empty object dtype, we now get object/int levels
         # expected.index = MultiIndex.from_tuples([], names=["s1", None])
         expected.index = pd.MultiIndex.from_product(
-            [pd.Index([], dtype="float64"), pd.Index([], dtype="int64")],
+            [pd.Index([], dtype="object"), pd.Index([], dtype="int64")],
             names=["s1", None],
         )
         tm.assert_frame_equal(result, expected)
@@ -568,8 +568,8 @@ class TestRolling:
         expected = expected.drop(columns=["s1", "s2"])
         expected.index = pd.MultiIndex.from_product(
             [
-                pd.Index([], dtype="float64"),
-                pd.Index([], dtype="float64"),
+                pd.Index([], dtype="object"),
+                pd.Index([], dtype="object"),
                 pd.Index([], dtype="int64"),
             ],
             names=["s1", "s2", None],
